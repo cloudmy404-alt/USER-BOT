@@ -69,4 +69,6 @@ async function runForever() {
   }
 }
 
-runForever();
+if (!process.env.VERCEL) {
+  runForever();
+}

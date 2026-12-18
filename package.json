@@ -1,0 +1,6 @@
+{
+  "name": "multi-bot-otp-forwarder",
+  "version": "2.0.0",
+  "description": "Multi-Bot Telegram Live OTP Forwarder with Unified Parent SMS Pipeline",
+  "type": "module"
+}

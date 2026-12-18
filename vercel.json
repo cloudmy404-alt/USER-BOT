@@ -1,0 +1,18 @@
+{
+  "version": 2,
+  "functions": {
+    "api/cron.js": {
+      "maxDuration": 60
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/sms",
+      "destination": "/api/messages"
+    },
+    {
+      "source": "/poll",
+      "destination": "/api/cron"
+    }
+  ]
+}

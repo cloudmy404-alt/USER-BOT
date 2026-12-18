@@ -1,0 +1,19 @@
+{
+  "parentRedisUrl": "redis://default:unqf4NexQ1MSl2EnpTJ7bPqG8eXutzaD@bronze-mom-milk-41660.db.redis.io:15708",
+  "bots": [
+    {
+      "id": "bot1",
+      "enabled": true,
+      "botToken": "9004731471:AAG6s7Krx73iUBNjCp1RxWpnZ0TIX7KNMGw",
+      "targetGroupId": "-1005702022680",
+      "channelUrl": "https://t.me/EARNINGTRICKS658",
+      "redisUrl": "redis://default:unqf4NexQ1MSl2EnpTJ7bPqG8eXutzaD@bronze-mom-milk-41660.db.redis.io:15708",
+      "sources": [
+        {
+          "name": "Json1",
+          "apiUrl": "http://15.135.75.173:5001/api/sms"
+        }
+      ]
+    }
+  ]
+}

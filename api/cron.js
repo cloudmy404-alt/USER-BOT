@@ -241,18 +241,19 @@ async function requeueFailedItems(bot, items, toFront = false) {
 
 async function dispatchBatchToTelegram(bot, batch) {
   const forwarded = [];
+  const errors = [];
   let rateLimited = false;
   let retryAfterSec = 0;
 
   if (batch.length === 0) {
-    return { forwarded, rateLimited };
+    return { forwarded, errors, rateLimited };
   }
 
   const now = Date.now();
   const cooldownUntil = tgCooldownUntilByBot.get(bot.id) || 0;
   if (cooldownUntil > now) {
     await requeueFailedItems(bot, batch, false);
-    return { forwarded, rateLimited: true };
+    return { forwarded, errors, rateLimited: true };
   }
 
   for (let i = 0; i < batch.length; i += DISPATCH_CONCURRENCY) {
@@ -269,6 +270,8 @@ async function dispatchBatchToTelegram(bot, batch) {
           rateLimited = true;
           if (r.retryAfterSec > retryAfterSec) retryAfterSec = r.retryAfterSec;
         }
+      } else if (r.error) {
+        errors.push(r.error);
       }
     }
 
@@ -286,7 +289,7 @@ async function dispatchBatchToTelegram(bot, batch) {
     }
   }
 
-  return { forwarded, rateLimited };
+  return { forwarded, errors, rateLimited };
 }
 
 async function detectAndPublishNewItems(bot, items) {
@@ -410,6 +413,7 @@ async function runBotTick(bot) {
 
   let newEnqueued = 0;
   let directForwarded = [];
+  let directErrors = [];
   let directRateLimited = false;
 
   if (items.length > 0) {
@@ -423,6 +427,7 @@ async function runBotTick(bot) {
         dispatchBatchToTelegram(bot, cleanBatch),
       ]);
       directForwarded = tgRes.forwarded;
+      directErrors = tgRes.errors || [];
       directRateLimited = tgRes.rateLimited;
     }
   }
@@ -443,6 +448,7 @@ async function runBotTick(bot) {
     panelCounts,
     newEnqueued,
     forwarded,
+    errors: directErrors,
     deletedCount,
     pendingInQueue: leftover.pendingInQueue,
     rateLimited: directRateLimited || leftover.rateLimited,
@@ -479,6 +485,7 @@ export async function runFastPollTick() {
       panelCounts: r.panelCounts,
       newEnqueued: r.newEnqueued,
       forwardedCount: r.forwarded.length,
+      errors: r.errors?.slice(0, 5) || [],
       deletedCount: r.deletedCount,
       pendingInQueue: r.pendingInQueue,
     };
